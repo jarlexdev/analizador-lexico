@@ -61,7 +61,7 @@ class ParseError(Exception):
 LITERALS = {'INT_LITERAL': 'Entero', 'FLOAT_LITERAL': 'Flotante', 'STRING_LITERAL': 'Cadena'}
 
 # TODO: Definir los conjuntos que necesite su gramática, por ejemplo:
-TYPES = {'int', 'float', 'string', 'void'}
+TYPES = {'int', 'float', 'string'}
 STATEMENT_START = ('int', 'float', 'string', 'void', 'if', 'while', 'for', 'return', '{') 
 
 # ==============================================================================
@@ -144,26 +144,46 @@ class Parser:
 
     def synchronize(self):
         """
-        Recuperación en Modo Pánico: descarta tokens hasta un punto seguro.
+        Recuperación en Modo Pánico: descarta tokens hasta un punto seguro:
+          - justo después de un ';'
+          - justo antes de un '}'
+          - justo antes del inicio de una nueva sentencia (int, if, while...)
         """
-        # TODO: Avanzar con self.advance() hasta un punto de sincronización
-        #       (ej. después de ';', antes de '}' o del inicio de otra sentencia)
-        #       o hasta el fin de archivo. Cuidado: siempre debe avanzar al menos
-        #       un token, o el parser puede quedar en un ciclo infinito.
-        raise NotImplementedError("TODO: synchronize")
+        while not self.at_end():
+            if self.pos > 0 and self.tokens[self.pos - 1].value == ';' \
+                    and self.tokens[self.pos - 1].type not in LITERALS:
+                return
+            if self.check('}') or self.check(*STATEMENT_START):
+                return
+            self.advance()
+
+    def recover(self, err: ParseError, start: int):
+        """Guarda el error y sincroniza. Garantiza avanzar (evita ciclos infinitos)."""
+        self.errors.append(err)
+        if self.pos == start:          # el error ocurrió sin consumir nada
+            self.advance()
+        self.synchronize()
+
+    def statement_or_recover(self) -> Optional[ASTNode]:
+        """Analiza una sentencia; si falla, registra el error y se recupera."""
+        start = self.pos
+        try:
+            return self.statement()
+        except ParseError as err:
+            self.recover(err, start)
+            return None
 
     # --------------------------------------------------------------------------
-    # programa -> ...
+    # programa -> { sentencia }
     # --------------------------------------------------------------------------
 
     def parse(self) -> Tuple[ASTNode, List[ParseError]]:
         """Analiza el programa completo y retorna (AST, errores)."""
         program = ASTNode('Programa')
         while not self.at_end():
-            # TODO: Si una sentencia lanza ParseError, guardarlo en self.errors,
-            #       llamar a self.synchronize() y continuar con la siguiente,
-            #       para reportar todos los errores en una sola ejecución.
-            program.children.append(self.statement())
+            node = self.statement_or_recover()
+            if node is not None:
+                program.children.append(node)
         return program, self.errors
 
     # --------------------------------------------------------------------------
@@ -171,26 +191,158 @@ class Parser:
     # --------------------------------------------------------------------------
 
     def statement(self) -> ASTNode:
-        """sentencia -> ...  (TODO: completar según su gramática)"""
+        """
+        sentencia -> declaracion | if | while | for | return | bloque
+                   | ';' | expresion ';'
+        """
+        if self.check(*TYPES, 'void'):
+            return self.declaration()
         if self.check('if'):
             return self.if_statement()
-        # TODO: Declaraciones de variables y funciones, asignaciones, while, for,
-        #       return, bloques { }, llamadas a funciones, etc.
-        raise self.error(f"Sentencia no válida: se encontró {self.describe(self.current)}")
+        if self.check('while'):
+            return self.while_statement()
+        if self.check('for'):
+            return self.for_statement()
+        if self.check('return'):
+            return self.return_statement()
+        if self.check('{'):
+            return self.block()
+        if self.check(';'):
+            tok = self.advance()
+            return ASTNode('SentenciaVacia', line=tok.line, column=tok.column)
+        if self.check('else'):
+            raise self.error("'else' sin 'if' correspondiente")
+        # Sentencia de expresión: x = y + 2;   imprimir(x);
+        start = self.current
+        expr = self.expression()
+        self.expect(';')
+        return ASTNode('SentenciaExpresion', children=[expr], line=start.line, column=start.column)
 
-    # ---------- REGLA DE EJEMPLO ----------
+    def block(self) -> ASTNode:
+        """bloque -> '{' { sentencia } '}'"""
+        tok = self.expect('{')
+        node = ASTNode('Bloque', line=tok.line, column=tok.column)
+        while not self.check('}') and not self.at_end():
+            child = self.statement_or_recover()      # un error no tumba todo el bloque
+            if child is not None:
+                node.children.append(child)
+        self.expect('}')
+        return node
+
+    # ---------- Declaraciones ----------
+
+    def declaration(self) -> ASTNode:
+        """declaracion -> funcion | declaracion_var ';'"""
+        is_function = self.check('void') or (
+            self.peek(1).type == 'ID' and self.peek(2).type not in LITERALS
+            and self.peek(2).value == '(')           # lookahead de 2 tokens: tipo ID '('
+        if is_function:
+            return self.function_declaration()
+        node = self.var_declaration()
+        self.expect(';')
+        return node
+
+    def var_declaration(self) -> ASTNode:
+        """declaracion_var -> tipo variable { ',' variable }     (sin el ';')
+           variable        -> ID [ '=' expresion ]"""
+        type_tok = self.advance()                                # int | float | string
+        decl = ASTNode('Declaracion', type_tok.value, line=type_tok.line, column=type_tok.column)
+        while True:
+            name = self.expect_id()
+            var = ASTNode('Variable', name.value, line=name.line, column=name.column)
+            if self.check('='):
+                self.advance()
+                var.children.append(self.expression())
+            decl.children.append(var)
+            if not self.check(','):
+                break
+            self.advance()
+        return decl
+
+    def function_declaration(self) -> ASTNode:
+        """funcion -> tipo ID '(' [ parametro { ',' parametro } ] ')' bloque"""
+        type_tok = self.advance()                                # int | float | string | void
+        name = self.expect_id()
+        self.expect('(')
+        params = ASTNode('Parametros', line=name.line, column=name.column)
+        if not self.check(')'):
+            params.children.append(self.parameter())
+            while self.check(','):
+                self.advance()
+                params.children.append(self.parameter())
+        self.expect(')')
+        body = self.block()
+        return ASTNode('Funcion', name.value,
+                       [ASTNode('TipoRetorno', type_tok.value, line=type_tok.line, column=type_tok.column),
+                        params, body],
+                       name.line, name.column)
+
+    def parameter(self) -> ASTNode:
+        """parametro -> tipo ID"""
+        if not self.check(*TYPES):
+            raise self.error(f"Se esperaba un tipo pero se encontró {self.describe(self.current)}")
+        type_tok = self.advance()
+        name = self.expect_id()
+        return ASTNode('Parametro', name.value,
+                       [ASTNode('Tipo', type_tok.value, line=type_tok.line, column=type_tok.column)],
+                       name.line, name.column)
+
+    # ---------- Control de flujo ----------
+
     def if_statement(self) -> ASTNode:
-        """if -> 'if' '(' expresion ')' sentencia ('else' sentencia)?"""
-        tok = self.advance()                                    # consume 'if'
-        self.expect('(', "después de 'if'")
+        """if -> 'if' '(' expresion ')' sentencia ( 'else' sentencia )?"""
+        tok = self.advance()                                     # consume 'if'
+        self.expect('(')
         cond = self.expression()
-        self.expect(')', "al cerrar la condición del 'if'")
+        self.expect(')')
         children = [ASTNode('Condicion', children=[cond]),
                     ASTNode('Entonces', children=[self.statement()])]
         if self.check('else'):            # el else se asocia con el if más cercano
             self.advance()
             children.append(ASTNode('SiNo', children=[self.statement()]))
         return ASTNode('If', children=children, line=tok.line, column=tok.column)
+
+    def while_statement(self) -> ASTNode:
+        """while -> 'while' '(' expresion ')' sentencia"""
+        tok = self.advance()
+        self.expect('(')
+        cond = self.expression()
+        self.expect(')')
+        return ASTNode('While', children=[ASTNode('Condicion', children=[cond]),
+                                          ASTNode('Cuerpo', children=[self.statement()])],
+                       line=tok.line, column=tok.column)
+
+    def for_statement(self) -> ASTNode:
+        """for -> 'for' '(' [ declaracion_var | expresion ] ';' [ expresion ] ';' [ expresion ] ')' sentencia"""
+        tok = self.advance()
+        self.expect('(')
+        init, cond, update = [], [], []
+        if self.check(*TYPES):
+            init.append(self.var_declaration())
+        elif not self.check(';'):
+            init.append(self.expression())
+        self.expect(';')
+        if not self.check(';'):
+            cond.append(self.expression())
+        self.expect(';')
+        if not self.check(')'):
+            update.append(self.expression())
+        self.expect(')')
+        body = self.statement()
+        return ASTNode('For', children=[ASTNode('Inicio', children=init),
+                                        ASTNode('Condicion', children=cond),
+                                        ASTNode('Actualizacion', children=update),
+                                        ASTNode('Cuerpo', children=[body])],
+                       line=tok.line, column=tok.column)
+
+    def return_statement(self) -> ASTNode:
+        """return -> 'return' [ expresion ] ';'"""
+        tok = self.advance()
+        children = []
+        if not self.check(';'):
+            children.append(self.expression())
+        self.expect(';')
+        return ASTNode('Return', children=children, line=tok.line, column=tok.column)
 
     # --------------------------------------------------------------------------
     # Expresiones  (de menor a mayor precedencia)
