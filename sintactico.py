@@ -61,9 +61,8 @@ class ParseError(Exception):
 LITERALS = {'INT_LITERAL': 'Entero', 'FLOAT_LITERAL': 'Flotante', 'STRING_LITERAL': 'Cadena'}
 
 # TODO: Definir los conjuntos que necesite su gramática, por ejemplo:
-# TYPES = {'int', 'float', ...}
-# STATEMENT_START = ...   (tokens con los que puede iniciar una sentencia;
-#                          sirven como puntos de sincronización)
+TYPES = {'int', 'float', 'string', 'void'}
+STATEMENT_START = ('int', 'float', 'string', 'void', 'if', 'while', 'for', 'return', '{') 
 
 # ==============================================================================
 # 3. CLASE PRINCIPAL DEL ANALIZADOR SINTÁCTICO
