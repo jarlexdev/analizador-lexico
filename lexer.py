@@ -98,6 +98,7 @@ class Lexer:
         'for': 'PR_FOR',
         'return': 'PR_RETURN',
         'void': 'PR_VOID',
+        'string': 'PR_STRING',
     }
 
     def __init__(self, code: str):
