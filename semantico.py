@@ -213,7 +213,7 @@ class SemanticAnalyzer:
                                f"'{variable.value}' de tipo '{tipo}'", variable)
             self.declare_symbol(variable.value, 'variable', tipo, variable)
 
-                # ---------- Sentencias simples ----------
+    # ---------- Sentencias simples ----------
     def visit_SentenciaExpresion(self, node):
         self.visit(node.children[0])          # aquí sí se permite una llamada 'void'
 
@@ -256,6 +256,63 @@ class SemanticAnalyzer:
             self.error(f"Operador '{node.value}' no aplicable a '{tipo}'", node)
             return ERROR
         return tipo
+
+    # ---------- Funciones y ámbitos ----------
+    def visit_Funcion(self, node):
+        """Funcion(nombre) -> [TipoRetorno, Parametros, Bloque]"""
+        tipo_retorno, parametros, cuerpo = node.children
+        tipos_params = tuple(p.children[0].value for p in parametros.children)
+        # Se registra ANTES de visitar el cuerpo, para permitir la recursión.
+        simbolo = self.declare_symbol(node.value, 'funcion', tipo_retorno.value, node, tipos_params)
+        anterior = self.current_function
+        self.current_function = simbolo
+        self.table.open_scope(node.value)                # parámetros y cuerpo comparten ámbito
+        for p in parametros.children:
+            self.declare_symbol(p.value, 'parametro', p.children[0].value, p)
+        for sentencia in cuerpo.children:                # sin visit_Bloque: no abre otro ámbito
+            self.visit(sentencia)
+        self.table.close_scope()
+        self.current_function = anterior
+
+    def visit_Bloque(self, node):
+        self.table.open_scope(f"{self.table.current_scope} > bloque L{node.line}")
+        self.visit_children(node)
+        self.table.close_scope()
+
+    def visit_While(self, node):
+        """While -> [Condicion, Cuerpo]"""
+        self.check_condition(node.children[0], 'while')
+        self.visit(node.children[1].children[0])
+
+    def visit_For(self, node):
+        """For -> [Inicio, Condicion, Actualizacion, Cuerpo]  (las tres primeras pueden estar vacías)"""
+        inicio, condicion, actualizacion, cuerpo = node.children
+        self.table.open_scope(f"{self.table.current_scope} > for L{node.line}")
+        for parte in inicio.children:
+            self.visit(parte)
+        if condicion.children:                           # for (;;) no tiene condición
+            self.check_condition(condicion, 'for')
+        for parte in actualizacion.children:
+            self.visit(parte)
+        self.visit(cuerpo.children[0])
+        self.table.close_scope()
+
+    def visit_Return(self, node):
+        funcion = self.current_function
+        if funcion is None:
+            self.error("'return' fuera de una función", node)
+            return
+        if node.children:                                # return con valor
+            valor = self.value_of(node.children[0])
+            if funcion.type == 'void':
+                self.error(f"La función '{funcion.name}' es de tipo 'void' y no puede "
+                           f"retornar un valor", node)
+            elif not assignable(funcion.type, valor):
+                self.error(f"La función '{funcion.name}' debe retornar '{funcion.type}', "
+                           f"pero se retorna '{valor}'", node)
+        elif funcion.type != 'void':                     # return sin valor
+            self.error(f"La función '{funcion.name}' debe retornar un valor de tipo "
+                       f"'{funcion.type}'", node)
 
 def format_table(table: SymbolTable) -> str:
     headers = ("Nombre", "Categoría", "Tipo", "Ámbito", "Línea")
