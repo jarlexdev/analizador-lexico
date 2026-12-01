@@ -314,6 +314,30 @@ class SemanticAnalyzer:
             self.error(f"La función '{funcion.name}' debe retornar un valor de tipo "
                        f"'{funcion.type}'", node)
 
+    # ---------- Llamadas a función ----------
+    def visit_Llamada(self, node):
+        """Llamada(nombre) -> [argumentos...]"""
+        tipos_args = [self.value_of(arg) for arg in node.children]   # se evalúan siempre
+        simbolo = self.table.lookup(node.value)
+        if simbolo is None:
+            self.error(f"Función '{node.value}' no declarada", node)
+            return ERROR
+        if simbolo.category != 'funcion':
+            self.error(f"'{node.value}' es una variable, no una función", node)
+            return ERROR
+        if simbolo.variadic:                                         # imprimir(...): cualquier cosa
+            return simbolo.type
+        esperados = len(simbolo.params)
+        if len(tipos_args) != esperados:
+            self.error(f"La función '{node.value}' espera {esperados} argumento(s) "
+                       f"pero recibió {len(tipos_args)}", node)
+            return simbolo.type
+        for i, (esperado, recibido) in enumerate(zip(simbolo.params, tipos_args), start=1):
+            if not assignable(esperado, recibido):
+                self.error(f"Argumento {i} de '{node.value}': no se puede pasar '{recibido}' "
+                           f"a un parámetro de tipo '{esperado}'", node.children[i - 1])
+        return simbolo.type
+
 def format_table(table: SymbolTable) -> str:
     headers = ("Nombre", "Categoría", "Tipo", "Ámbito", "Línea")
     rows = [(s.name, s.category, s.type_label(), s.scope, str(s.line)) for s in table.all_symbols]
