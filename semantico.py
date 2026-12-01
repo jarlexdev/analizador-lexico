@@ -79,9 +79,26 @@ class SymbolTable:
 ERROR = 'error'      # tipo de una expresión que ya generó un error (evita cascadas)
 NUMERIC = ('int', 'float')
 
-# TODO: Implementar las reglas del punto 2.4 del enunciado, por ejemplo:
-# def assignable(target, value) -> bool:     (¿se puede guardar 'value' en 'target'?)
-# def binary_result(op, left, right) -> str: (tipo resultante o ERROR)
+def assignable(target, value) -> bool:
+    """¿Se puede guardar un valor de tipo 'value' en una variable de tipo 'target'?"""
+    if target == ERROR or value == ERROR:      # ya se reportó un error: no repetir
+        return True
+    if target == value:                        # int<-int, float<-float, string<-string
+        return True
+    return target == 'float' and value == 'int'   # promoción int -> float
+
+def binary_result(op, left, right) -> str:
+    """Tipo resultante de 'left op right', o ERROR si la combinación no es válida."""
+    if left in NUMERIC and right in NUMERIC:
+        if op in ('+', '-', '*', '/'):
+            return 'float' if 'float' in (left, right) else 'int'
+        return 'int'                           # < > <= >= == != entre numéricos
+    if left == 'string' and right == 'string':
+        if op == '+':
+            return 'string'                    # concatenación
+        if op in ('==', '!='):
+            return 'int'
+    return ERROR
 
 # ==============================================================================
 # 3. ANALIZADOR SEMÁNTICO
@@ -153,14 +170,39 @@ class SemanticAnalyzer:
         for branch in node.children[1:]:          # Entonces y SiNo
             self.visit(branch.children[0])
 
-    # TODO: Implementar los demás visit_... Recomendaciones:
-    #   - visit_Funcion: registrar la función ANTES de visitar el cuerpo (recursión),
-    #     abrir su ámbito, declarar los parámetros y visitar las sentencias del cuerpo.
-    #   - visit_Bloque y visit_For: abrir un ámbito nuevo y cerrarlo al terminar.
-    #   - visit_Identificador / visit_Asignacion / visit_Llamada: usar self.table.lookup().
-    #   - visit_Return: comparar contra self.current_function.
-    #   - Una llamada a función void solo es válida como sentencia (SentenciaExpresion).
+    # ---------- Ayudantes ----------
+    def declare_symbol(self, name, category, type_, node, params=()):
+        """Declara un símbolo en el ámbito actual y reporta si ya existía."""
+        simbolo = Symbol(name, category, type_, self.table.current_scope, node.line, params)
+        anterior = self.table.declare(simbolo)
+        if anterior is not None:
+            etiqueta = {'variable': 'Variable', 'parametro': 'Parámetro', 'funcion': 'Función'}[category]
+            terminacion = 'o' if category == 'parametro' else 'a'
+            self.error(f"{etiqueta} '{name}' ya declarad{terminacion} en este ámbito "
+                       f"(Línea {anterior.line})", node)
+        return simbolo
 
+    # ---------- Variables ----------
+    def visit_Identificador(self, node):
+        simbolo = self.table.lookup(node.value)
+        if simbolo is None:
+            self.error(f"Variable '{node.value}' no declarada", node)
+            return ERROR
+        if simbolo.category == 'funcion':
+            self.error(f"'{node.value}' es una función, no una variable", node)
+            return ERROR
+        return simbolo.type
+
+    def visit_Declaracion(self, node):
+        """Declaracion(tipo) -> [Variable(nombre) -> [inicializador?], ...]"""
+        tipo = node.value
+        for variable in node.children:
+            if variable.children:                         # tiene inicializador
+                valor = self.visit(variable.children[0])
+                if not assignable(tipo, valor):
+                    self.error(f"Tipos incompatibles: no se puede asignar '{valor}' a "
+                               f"'{variable.value}' de tipo '{tipo}'", variable)
+            self.declare_symbol(variable.value, 'variable', tipo, variable)
 
 def format_table(table: SymbolTable) -> str:
     headers = ("Nombre", "Categoría", "Tipo", "Ámbito", "Línea")
