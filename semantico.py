@@ -182,6 +182,15 @@ class SemanticAnalyzer:
                        f"(Línea {anterior.line})", node)
         return simbolo
 
+    def value_of(self, expr):
+        """Tipo de una expresión que debe producir un valor: una llamada 'void' no sirve."""
+        tipo = self.visit(expr)
+        if tipo == 'void':
+            self.error(f"La función '{expr.value}' es de tipo 'void' y no puede usarse "
+                       f"en una expresión", expr)
+            return ERROR
+        return tipo
+
     # ---------- Variables ----------
     def visit_Identificador(self, node):
         simbolo = self.table.lookup(node.value)
@@ -198,11 +207,55 @@ class SemanticAnalyzer:
         tipo = node.value
         for variable in node.children:
             if variable.children:                         # tiene inicializador
-                valor = self.visit(variable.children[0])
+                valor = self.value_of(variable.children[0])
                 if not assignable(tipo, valor):
                     self.error(f"Tipos incompatibles: no se puede asignar '{valor}' a "
                                f"'{variable.value}' de tipo '{tipo}'", variable)
             self.declare_symbol(variable.value, 'variable', tipo, variable)
+
+                # ---------- Sentencias simples ----------
+    def visit_SentenciaExpresion(self, node):
+        self.visit(node.children[0])          # aquí sí se permite una llamada 'void'
+
+    def visit_SentenciaVacia(self, node):
+        pass
+
+    # ---------- Asignación y operadores ----------
+    def visit_Asignacion(self, node):
+        """Asignacion(nombre) -> [expresion]"""
+        simbolo = self.table.lookup(node.value)
+        valor = self.value_of(node.children[0])       # se evalúa siempre, para ver sus errores
+        if simbolo is None:
+            self.error(f"Variable '{node.value}' no declarada", node)
+            return ERROR
+        if simbolo.category == 'funcion':
+            self.error(f"'{node.value}' es una función, no una variable", node)
+            return ERROR
+        if not assignable(simbolo.type, valor):
+            self.error(f"Tipos incompatibles: no se puede asignar '{valor}' a "
+                       f"'{node.value}' de tipo '{simbolo.type}'", node)
+        return simbolo.type
+
+    def visit_OpBinaria(self, node):
+        """OpBinaria(operador) -> [izquierda, derecha]"""
+        izq = self.value_of(node.children[0])
+        der = self.value_of(node.children[1])
+        if izq == ERROR or der == ERROR:              # ya se reportó: no generar más mensajes
+            return ERROR
+        resultado = binary_result(node.value, izq, der)
+        if resultado == ERROR:
+            self.error(f"Operador '{node.value}' no aplicable entre '{izq}' y '{der}'", node)
+        return resultado
+
+    def visit_OpUnaria(self, node):
+        """OpUnaria('-') -> [operando]"""
+        tipo = self.value_of(node.children[0])
+        if tipo == ERROR:
+            return ERROR
+        if tipo not in NUMERIC:
+            self.error(f"Operador '{node.value}' no aplicable a '{tipo}'", node)
+            return ERROR
+        return tipo
 
 def format_table(table: SymbolTable) -> str:
     headers = ("Nombre", "Categoría", "Tipo", "Ámbito", "Línea")
