@@ -79,9 +79,26 @@ class SymbolTable:
 ERROR = 'error'      # tipo de una expresión que ya generó un error (evita cascadas)
 NUMERIC = ('int', 'float')
 
-# TODO: Implementar las reglas del punto 2.4 del enunciado, por ejemplo:
-# def assignable(target, value) -> bool:     (¿se puede guardar 'value' en 'target'?)
-# def binary_result(op, left, right) -> str: (tipo resultante o ERROR)
+def assignable(target, value) -> bool:
+    """¿Se puede guardar un valor de tipo 'value' en una variable de tipo 'target'?"""
+    if target == ERROR or value == ERROR:      # ya se reportó un error: no repetir
+        return True
+    if target == value:                        # int<-int, float<-float, string<-string
+        return True
+    return target == 'float' and value == 'int'   # promoción int -> float
+
+def binary_result(op, left, right) -> str:
+    """Tipo resultante de 'left op right', o ERROR si la combinación no es válida."""
+    if left in NUMERIC and right in NUMERIC:
+        if op in ('+', '-', '*', '/'):
+            return 'float' if 'float' in (left, right) else 'int'
+        return 'int'                           # < > <= >= == != entre numéricos
+    if left == 'string' and right == 'string':
+        if op == '+':
+            return 'string'                    # concatenación
+        if op in ('==', '!='):
+            return 'int'
+    return ERROR
 
 # ==============================================================================
 # 3. ANALIZADOR SEMÁNTICO
