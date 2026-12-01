@@ -57,17 +57,20 @@ class SymbolTable:
 
     def declare(self, symbol: Symbol) -> Optional[Symbol]:
         """Declara en el ámbito actual. Si ya existía ahí, retorna el anterior."""
-        # TODO: Si el nombre ya está en el ámbito actual (self.scopes[-1][1]),
-        #       retornar el símbolo existente (es una redeclaración).
-        #       Si no, guardarlo, agregarlo a self.all_symbols (excepto las
-        #       predefinidas, cuyo scope es '-') y retornar None.
-        raise NotImplementedError("TODO: SymbolTable.declare")
+        ambito = self.scopes[-1][1]              # diccionario del ámbito actual
+        if symbol.name in ambito:                # redeclaración: no se guarda nada
+            return ambito[symbol.name]
+        ambito[symbol.name] = symbol
+        if symbol.scope != '-':                  # '-' marca las funciones predefinidas
+            self.all_symbols.append(symbol)
+        return None
 
     def lookup(self, name: str) -> Optional[Symbol]:
         """Busca desde el ámbito actual hacia el global."""
-        # TODO: Recorrer self.scopes del último al primero y retornar el primer
-        #       símbolo con ese nombre, o None si no existe en ningún ámbito.
-        raise NotImplementedError("TODO: SymbolTable.lookup")
+        for _, ambito in reversed(self.scopes):  # del más interno al global
+            if name in ambito:
+                return ambito[name]
+        return None
 
 # ==============================================================================
 # 2. REGLAS DE TIPOS
