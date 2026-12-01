@@ -1,14 +1,29 @@
-// Errores sintácticos intencionales
-int a = 5
-int b = 2;
-if (a > b {
-    a = 1;
+// Fase 3: al menos un error de cada verificacion obligatoria
+int contador = 0;
+float precio = 9.99;
+string nombre = "Ana";
+
+int duplicar(int n) {
+    return n * 2;
 }
-c = * 3;
-else a = 2;
-void f(int x {
-    return x;
+
+void saludar() {
+    return 1;                         // 6: return con valor en funcion void
 }
-int ok = 7;
-x = (a + b;
-int 5;
+
+int obtener() {
+    return;                           // 6: return sin valor en funcion no void
+}
+
+int main() {
+    int contador = 5;                 // valido: oculta a la global
+    int contador = 10;                // 2: declarada dos veces en el mismo ambito
+    float total;
+    total = precio * cantidad;        // 1: variable no declarada
+    contador = nombre;                // 3: asignacion de tipos incompatibles
+    nombre = nombre - "x";            // 4: operacion con tipos incompatibles
+    duplicar(1, 2);                   // 5: cantidad incorrecta de argumentos
+    edad(3);                          // 1: funcion no declarada
+    string texto = 5;                 // 3: inicializacion incompatible
+    return 0;
+}
