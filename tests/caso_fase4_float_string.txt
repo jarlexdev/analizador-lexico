@@ -1,0 +1,41 @@
+// Fase 4 (extension): float y string
+// Promocion int -> float en declaraciones, operaciones, argumentos y return,
+// comparaciones de float, condicion float, concatenacion y comparacion de strings.
+//
+// Salida esperada en MARS:
+//   12.5
+//   3.0
+//   2.5
+//   1 0
+//   Hola mundo
+//   1 1
+//   ciclo terminado 0.0
+
+float mitad(float x) {
+    return x / 2;                     // 2 se promueve a 2.0
+}
+
+float comoFloat(int n) {
+    return n;                         // return int en funcion float
+}
+
+string saludar(string nombre) {
+    return "Hola " + nombre;
+}
+
+void main() {
+    float precio = 10;                // promocion en la declaracion
+    precio = -(-precio) + 2.5;        // menos unario float
+    imprimir(precio);                 // 12.5
+    imprimir(comoFloat(3));           // 3.0
+    imprimir(mitad(5));               // argumento int -> float
+    imprimir(precio > 12, precio <= 12.4);   // 1 0
+    string s = saludar("mundo");
+    imprimir(s);                      // Hola mundo
+    imprimir(s == "Hola mundo", s != "otra");  // 1 1
+    float resto = 1.5;
+    while (resto) {                   // condicion float
+        resto = resto - 0.5;
+    }
+    imprimir("ciclo terminado", resto);
+}

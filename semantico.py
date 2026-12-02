@@ -137,7 +137,10 @@ class SemanticAnalyzer:
         method = getattr(self, f"visit_{node.kind}", None)
         if method is None:
             raise NotImplementedError(f"TODO: visit_{node.kind}")
-        return method(node)
+        result = method(node)
+        if result is not None:          # solo las expresiones retornan un tipo:
+            node.type = result          # se guarda en el nodo (AST decorado para la Fase 4)
+        return result
 
     def visit_children(self, node: ASTNode):
         for child in node.children:

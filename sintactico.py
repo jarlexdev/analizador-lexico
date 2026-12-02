@@ -28,6 +28,7 @@ class ASTNode:
         self.children = children or []
         self.line = line            # Posición del token de origen (para la Fase 3)
         self.column = column
+        self.type: Optional[str] = None   # tipo de la expresión (lo asigna la Fase 3)
 
     def pretty(self, prefix: str = "", is_last: bool = True, is_root: bool = True) -> str:
         """Devuelve el árbol como texto con sangría."""

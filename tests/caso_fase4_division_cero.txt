@@ -1,0 +1,14 @@
+// Fase 4: error de ejecucion por division entre cero
+// Compila sin errores; al ejecutarlo en MARS debe imprimir:
+//   antes
+//   [ERROR DE EJECUCION] Division entre cero
+
+int dividir(int a, int b) {
+    return a / b;
+}
+
+void main() {
+    imprimir("antes");
+    imprimir(dividir(10, 0));
+    imprimir("esto no se imprime");
+}
