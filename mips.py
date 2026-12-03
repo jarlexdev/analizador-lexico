@@ -14,7 +14,7 @@ Decisiones de diseño (ver el enunciado):
     temporales en el registro de activación, direccionados desde $fp.
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from intermedio import Quad
 

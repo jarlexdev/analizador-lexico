@@ -50,7 +50,6 @@ class Quad(NamedTuple):
 
 
 BINARY_OPS = {'+', '-', '*', '/', '<', '>', '<=', '>=', '==', '!='}
-ARITHMETIC_OPS = {'+', '-', '*', '/'}
 DEFAULTS = {'int': '0', 'float': '0.0', 'string': '""'}
 
 # Envoltorios del AST de la Fase 2 que contienen un único hijo (If, While, For).

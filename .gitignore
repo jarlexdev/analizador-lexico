@@ -220,7 +220,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Compilador: archivos generados por la Fase 4 y simulador MARS
-tests/*.asm
+tests/**/*.asm
 !tests/caso_valido.asm
 *.jar
 
