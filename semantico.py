@@ -147,10 +147,6 @@ class SemanticAnalyzer:
 
     def visit_Programa(self, node: ASTNode):
         self.visit_children(node)
-        # El programa arranca en main(): debe existir como función en el ámbito global.
-        principal = self.table.scopes[0][1].get('main')
-        if principal is None or principal.category != 'funcion':
-            self.errors.append(SemanticError("El programa debe tener una función 'main'", 1, 1))
 
     # ---------- Literales ----------
     def visit_Entero(self, node):
