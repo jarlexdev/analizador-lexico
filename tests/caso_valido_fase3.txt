@@ -1,0 +1,42 @@
+// Fase 3: programa semanticamente correcto
+// Globales y locales, ocultamiento, funciones con parametros, recursion,
+// promocion int -> float y concatenacion de strings.
+int limite = 5;
+float tasa = 0.15;
+string saludo = "Hola, ";
+
+int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+
+float calcularImpuesto(float monto) {
+    return monto * tasa;
+}
+
+string unir(string a, string b) {
+    return a + b;
+}
+
+void mostrar(string texto, int valor) {
+    imprimir(texto, valor);
+}
+
+int main() {
+    int limite = 3;                   // oculta a la global
+    float precio = 25;                // promocion int -> float
+    float total = precio * limite;
+    string mensaje = unir(saludo, "mundo");
+    if (total > 50) {
+        float descuento = total * 0.1;
+        total = total - descuento;
+    }
+    for (int i = 0; i < limite; i = i + 1) {
+        int limite = i;               // oculta a la local de main
+        total = total + limite;
+    }
+    total = total + calcularImpuesto(total);
+    imprimir(mensaje, total);
+    mostrar("Factorial:", factorial(limite));
+    return 0;
+}

@@ -1,0 +1,126 @@
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+Análisis semántico completado sin errores.
+
+=== TABLA DE SÍMBOLOS ===
+Nombre   | Categoría | Tipo               | Ámbito   | Línea
+---------+-----------+--------------------+----------+-------
+promedio | funcion   | int(int, int, int) | global   | 2
+n1       | parametro | int                | promedio | 2
+n2       | parametro | int                | promedio | 2
+n3       | parametro | int                | promedio | 2
+aprobado | funcion   | int(int)           | global   | 6
+nota     | parametro | int                | aprobado | 6
+main     | funcion   | void()             | global   | 11
+nota1    | variable  | int                | main     | 12
+nota2    | variable  | int                | main     | 13
+nota3    | variable  | int                | main     | 14
+prom     | variable  | int                | main     | 15
+
+Errores semánticos: 0
+
+=== CÓDIGO INTERMEDIO (TRES DIRECCIONES) ===
+   0: call main, 0
+   1: halt
+   2: func promedio(n1, n2, n3):
+   3:     t1 = n1 + n2
+   4:     t2 = t1 + n3
+   5:     t3 = t2 / 3
+   6:     return t3
+   7: end_func
+   8: func aprobado(nota):
+   9:     t4 = nota >= 6
+  10:     if_false t4 goto L1
+  11:     return 1
+  12: L1:
+  13:     return 0
+  14: end_func
+  15: func main():
+  16:     nota1 = 8
+  17:     nota2 = 9
+  18:     nota3 = 7
+  19:     param nota1
+  20:     param nota2
+  21:     param nota3
+  22:     t5 = call promedio, 3
+  23:     prom = t5
+  24:     param "Nota 1:"
+  25:     param nota1
+  26:     call imprimir, 2
+  27:     param "Nota 2:"
+  28:     param nota2
+  29:     call imprimir, 2
+  30:     param "Nota 3:"
+  31:     param nota3
+  32:     call imprimir, 2
+  33:     param "Promedio:"
+  34:     param prom
+  35:     call imprimir, 2
+  36:     param prom
+  37:     t6 = call aprobado, 1
+  38:     if_false t6 goto L3
+  39:     param "Estado: Aprobado"
+  40:     call imprimir, 1
+  41:     goto L2
+  42: L3:
+  43:     param "Estado: Reprobado"
+  44:     call imprimir, 1
+  45: L2:
+  46: end_func
+
+=== CUÁDRUPLOS ===
+#  | op       | arg1                | arg2       | resultado
+---+----------+---------------------+------------+----------
+0  | call     | main                | 0          |
+1  | halt     |                     |            |
+2  | func     | promedio            | n1, n2, n3 |
+3  | +        | n1                  | n2         | t1
+4  | +        | t1                  | n3         | t2
+5  | /        | t2                  | 3          | t3
+6  | return   | t3                  |            |
+7  | end_func |                     |            |
+8  | func     | aprobado            | nota       |
+9  | >=       | nota                | 6          | t4
+10 | if_false | t4                  |            | L1
+11 | return   | 1                   |            |
+12 | label    |                     |            | L1
+13 | return   | 0                   |            |
+14 | end_func |                     |            |
+15 | func     | main                |            |
+16 | =        | 8                   |            | nota1
+17 | =        | 9                   |            | nota2
+18 | =        | 7                   |            | nota3
+19 | param    | nota1               |            |
+20 | param    | nota2               |            |
+21 | param    | nota3               |            |
+22 | call     | promedio            | 3          | t5
+23 | =        | t5                  |            | prom
+24 | param    | "Nota 1:"           |            |
+25 | param    | nota1               |            |
+26 | call     | imprimir            | 2          |
+27 | param    | "Nota 2:"           |            |
+28 | param    | nota2               |            |
+29 | call     | imprimir            | 2          |
+30 | param    | "Nota 3:"           |            |
+31 | param    | nota3               |            |
+32 | call     | imprimir            | 2          |
+33 | param    | "Promedio:"         |            |
+34 | param    | prom                |            |
+35 | call     | imprimir            | 2          |
+36 | param    | prom                |            |
+37 | call     | aprobado            | 1          | t6
+38 | if_false | t6                  |            | L3
+39 | param    | "Estado: Aprobado"  |            |
+40 | call     | imprimir            | 1          |
+41 | goto     |                     |            | L2
+42 | label    |                     |            | L3
+43 | param    | "Estado: Reprobado" |            |
+44 | call     | imprimir            | 1          |
+45 | label    |                     |            | L2
+46 | end_func |                     |            |
+
+=== CÓDIGO MIPS ===
+Archivo generado: tests/caso_valido.asm
+Ejecutar con: java -jar Mars4_5.jar nc tests/caso_valido.asm
+Resultado: COMPILACIÓN EXITOSA

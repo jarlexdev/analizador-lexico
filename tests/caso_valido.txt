@@ -1,0 +1,22 @@
+// Fase 4: promedio de 3 notas (solo enteros)
+int promedio(int n1, int n2, int n3) {
+    return (n1 + n2 + n3) / 3;
+}
+
+int aprobado(int nota) {
+    if (nota >= 6) return 1;
+    return 0;
+}
+
+void main() {
+    int nota1 = 8;
+    int nota2 = 9;
+    int nota3 = 7;
+    int prom = promedio(nota1, nota2, nota3);
+    imprimir("Nota 1:", nota1);
+    imprimir("Nota 2:", nota2);
+    imprimir("Nota 3:", nota3);
+    imprimir("Promedio:", prom);
+    if (aprobado(prom)) imprimir("Estado: Aprobado");
+    else imprimir("Estado: Reprobado");
+}
