@@ -1,7 +1,6 @@
 """
 MÓDULO: semantico.py
 PROYECTO FINAL: COMPILADORES - FASE 3
-(Plantilla)
 
 Analizador Semántico: recorre el AST de la Fase 2 con un método visit_<Tipo>
 por cada tipo de nodo, mantiene una Tabla de Símbolos con ámbitos anidados y
@@ -136,7 +135,7 @@ class SemanticAnalyzer:
     def visit(self, node: ASTNode):
         method = getattr(self, f"visit_{node.kind}", None)
         if method is None:
-            raise NotImplementedError(f"TODO: visit_{node.kind}")
+            raise NotImplementedError(f"Falta el método visit_{node.kind}")
         result = method(node)
         if result is not None:          # solo las expresiones retornan un tipo:
             node.type = result          # se guarda en el nodo (AST decorado para la Fase 4)
@@ -264,6 +263,9 @@ class SemanticAnalyzer:
     def visit_Funcion(self, node):
         """Funcion(nombre) -> [TipoRetorno, Parametros, Bloque]"""
         tipo_retorno, parametros, cuerpo = node.children
+        if len(self.table.scopes) > 1:           # solo se permiten funciones en el ámbito global
+            self.error(f"La función '{node.value}' debe declararse en el ámbito global, "
+                       f"no dentro de otra función o bloque", node)
         tipos_params = tuple(p.children[0].value for p in parametros.children)
         # Se registra ANTES de visitar el cuerpo, para permitir la recursión.
         simbolo = self.declare_symbol(node.value, 'funcion', tipo_retorno.value, node, tipos_params)
