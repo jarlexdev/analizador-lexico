@@ -7,3 +7,7 @@ c = a - b - 1;              // (a - b) - 1
 a = b = c = 0;              // a = (b = (c = 0))
 r = -a + -(b * 2.5) / 1.0;
 c = a < b == b > a;         // (a < b) == (b > a)
+
+void main() {
+    imprimir(a, b, c, r);   // 0 0 1 0.0
+}
