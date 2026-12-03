@@ -1,0 +1,21 @@
+// Fase 4: error de ejecucion por funcion que termina sin retornar un valor
+// 'signo' es int, pero cuando n es 0 no entra a ningun 'return'.
+// La Fase 3 no puede saber si todos los caminos retornan, asi que compila;
+// el error se detecta al ejecutar.
+//
+// Salida esperada en MARS:
+//   1
+//   -1
+//   [ERROR DE EJECUCION] La funcion 'signo' termino sin retornar un valor
+
+int signo(int n) {
+    if (n > 0) return 1;
+    if (n < 0) return -1;
+}
+
+void main() {
+    imprimir(signo(7));
+    imprimir(signo(-3));
+    imprimir(signo(0));
+    imprimir("esto no se imprime");
+}
