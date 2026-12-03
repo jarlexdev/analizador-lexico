@@ -147,6 +147,10 @@ class SemanticAnalyzer:
 
     def visit_Programa(self, node: ASTNode):
         self.visit_children(node)
+        # El programa arranca en main(): debe existir como función en el ámbito global.
+        principal = self.table.scopes[0][1].get('main')
+        if principal is None or principal.category != 'funcion':
+            self.errors.append(SemanticError("El programa debe tener una función 'main'", 1, 1))
 
     # ---------- Literales ----------
     def visit_Entero(self, node):
@@ -268,6 +272,8 @@ class SemanticAnalyzer:
                        f"no dentro de otra función o bloque", node)
         tipos_params = tuple(p.children[0].value for p in parametros.children)
         # Se registra ANTES de visitar el cuerpo, para permitir la recursión.
+        if node.value == 'main' and tipos_params:   # main se llama sin argumentos (call main, 0)
+            self.error("La función 'main' no debe recibir parámetros", node)
         simbolo = self.declare_symbol(node.value, 'funcion', tipo_retorno.value, node, tipos_params)
         anterior = self.current_function
         self.current_function = simbolo
