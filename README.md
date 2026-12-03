@@ -96,7 +96,7 @@ tests/
   caso_valido.txt            Promedio de 3 notas con funciones
   caso_valido.asm            Ensamblador generado para caso_valido.txt
   caso_valido_salida.txt     Salida completa del compilador con --cuadruplos
-  caso_recursion.txt         Función recursiva (Fibonacci) dentro de un ciclo for
+  caso_recursion.txt         Factorial, Fibonacci y potencia recursivos, más un ciclo for
   caso_error_division.txt    Provoca una división entre cero en tiempo de ejecución
   capturas/                  Capturas de MARS ejecutando los tres casos
   presentacion/              Casos para la defensa: uno de éxito y uno por tipo de error
@@ -391,8 +391,8 @@ Las constantes se cargan con `li` en lugar de `lw`.
 | Caso | Salida esperada en MARS | Captura |
 | ---- | ----------------------- | ------- |
 | `tests/caso_valido.txt` | `Nota 1: 8`, `Nota 2: 9`, `Nota 3: 7`, `Promedio: 8`, `Estado: Aprobado` | ![caso válido](tests/capturas/caso_valido.jpeg) |
-| `tests/caso_recursion.txt` | `Serie de Fibonacci:` y los pares `0 0` a `9 34` | ![recursión](tests/capturas/caso_recursion.png) |
-| `tests/caso_error_division.txt` | `Antes de dividir` y `[ERROR DE EJECUCION] Division entre cero` | ![división entre cero](tests/capturas/caso_error_division.jpeg) |
+| `tests/caso_recursion.txt` | `Factorial de 5: 120`, `Factorial de 10: 3628800`, `Fibonacci de 10: 55`, `2 elevado a 8: 256` y `Fibonacci de 1 : 1` a `Fibonacci de 5 : 5` | ![recursión](tests/capturas/caso_recursion.png) |
+| `tests/caso_error_division.txt` | `antes` y `[ERROR DE EJECUCION] Division entre cero` | ![división entre cero](tests/capturas/caso_error_division.jpeg) |
 
 ### Casos para la presentación (`tests/presentacion/`)
 
