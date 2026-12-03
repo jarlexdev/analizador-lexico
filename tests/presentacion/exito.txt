@@ -1,0 +1,30 @@
+// Caso de exito: funciones, if/else, while, for y recursion
+// Salida esperada en MARS:
+//   Factorial de 5: 120
+//   Cuenta regresiva: 3, luego 2 y luego 1 (una por linea)
+//   Suma de pares hasta 10: 30
+int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+
+int esPar(int n) {
+    if (n - (n / 2) * 2 == 0) return 1;
+    else return 0;
+}
+
+void main() {
+    imprimir("Factorial de 5:", factorial(5));
+
+    int contador = 3;
+    while (contador > 0) {
+        imprimir("Cuenta regresiva:", contador);
+        contador = contador - 1;
+    }
+
+    int suma = 0;
+    for (int i = 1; i <= 10; i = i + 1) {
+        if (esPar(i)) suma = suma + i;
+    }
+    imprimir("Suma de pares hasta 10:", suma);
+}

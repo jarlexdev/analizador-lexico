@@ -1,0 +1,14 @@
+// Errores sintácticos intencionales
+int a = 5
+int b = 2;
+if (a > b {
+    a = 1;
+}
+c = * 3;
+else a = 2;
+void f(int x {
+    return x;
+}
+int ok = 7;
+x = (a + b;
+int 5;
