@@ -7,6 +7,11 @@
 //   Factorial de 10: 3628800
 //   Fibonacci de 10: 55
 //   2 elevado a 8: 256
+//   Fibonacci de 1 : 1
+//   Fibonacci de 2 : 1
+//   Fibonacci de 3 : 2
+//   Fibonacci de 4 : 3
+//   Fibonacci de 5 : 5
 
 int factorial(int n) {
     if (n <= 1) return 1;
@@ -28,4 +33,8 @@ void main() {
     imprimir("Factorial de 10:", factorial(10));
     imprimir("Fibonacci de 10:", fibonacci(10));
     imprimir("2 elevado a 8:", potencia(2, 8));
+
+    for (int i = 1; i <= 5; i = i + 1) {
+        imprimir("Fibonacci de", i, ":", fibonacci(i));
+    }
 }
