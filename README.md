@@ -48,7 +48,7 @@ En MARS, la opción `nc` omite el aviso de copyright.
 | `caso_error.txt` | Fase 3: las 6 verificaciones semánticas |
 | `caso_fase4_enteros.txt` | Fase 4: solo `int` (lo obligatorio en MIPS) |
 | `caso_fase4_float_string.txt` | Fase 4: `float` y `string` |
-| `caso_fase4_division_cero.txt` | Fase 4: error en ejecución por división entre cero |
+| `caso_error_division.txt` | Fase 4: error en ejecución por división entre cero |
 | `caso_fase4_recursion_infinita.txt` | Fase 4: error en ejecución por desbordamiento de pila |
 
 Los casos de la Fase 4 indican en sus comentarios la salida esperada en MARS.
