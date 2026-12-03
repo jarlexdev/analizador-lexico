@@ -1,0 +1,11 @@
+// Fase 4: error de ejecucion por recursion sin caso base
+// Compila sin errores; al ejecutarlo en MARS debe imprimir:
+//   [ERROR DE EJECUCION] Desbordamiento de pila: mas de 1000 llamadas anidadas
+
+int infinita(int n) {
+    return infinita(n + 1);
+}
+
+void main() {
+    imprimir(infinita(0));
+}
