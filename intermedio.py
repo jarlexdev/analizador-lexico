@@ -190,7 +190,7 @@ class IntermediateCodeGenerator:
     def statement(self, node: ASTNode):
         method = getattr(self, f"stmt_{node.kind}", None)
         if method is None:
-            raise NotImplementedError(f"TODO: stmt_{node.kind}")
+            raise NotImplementedError(f"Falta el método stmt_{node.kind}")
         method(node)
 
     def stmt_Declaracion(self, node: ASTNode):
@@ -315,7 +315,7 @@ class IntermediateCodeGenerator:
             return self.binary(node)
         if kind == 'Llamada':
             return self.call(node, want_result=True)
-        raise NotImplementedError(f"TODO: expr {kind}")
+        raise NotImplementedError(f"Expresión no soportada: {kind}")
 
     def binary(self, node: ASTNode) -> str:
         izq_node, der_node = node.children
@@ -330,7 +330,7 @@ class IntermediateCodeGenerator:
         return t
 
     def call(self, node: ASTNode, want_result: bool) -> Optional[str]:
-        """Evalúa TODOS los argumentos, luego emite los 'param' y al final el 'call'."""
+        """Evalúa todos los argumentos luego emite los 'param' y al final el 'call'."""
         nombre = node.value
         funcion = self.functions.get(nombre)        # None para imprimir (predefinida)
         if funcion is not None:

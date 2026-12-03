@@ -1,7 +1,6 @@
 """
 MÓDULO: sintactico.py
 PROYECTO FINAL: COMPILADORES - FASE 2
-(Plantilla)
 
 Analizador Sintáctico Descendente Recursivo. Cada regla de la gramática
 (ver GRAMATICA.md) corresponde a un método de la clase Parser.
@@ -61,7 +60,7 @@ class ParseError(Exception):
 # en el lexer. Identificadores y literales se comparan por su TIPO.
 LITERALS = {'INT_LITERAL': 'Entero', 'FLOAT_LITERAL': 'Flotante', 'STRING_LITERAL': 'Cadena'}
 
-# TODO: Definir los conjuntos que necesite su gramática, por ejemplo:
+# Conjuntos de la gramática: tipos de dato y tokens que inician una sentencia.
 TYPES = {'int', 'float', 'string'}
 STATEMENT_START = ('int', 'float', 'string', 'void', 'if', 'while', 'for', 'return', '{') 
 
