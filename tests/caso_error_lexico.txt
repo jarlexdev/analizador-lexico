@@ -1,0 +1,15 @@
+// Fase 1: errores lexicos (todos se reportan en una sola ejecucion)
+// Salida esperada:
+//   [ERROR LÉXICO] Carácter no reconocido '@' en Posición: [Línea 9, Col 15]
+//   [ERROR LÉXICO] Carácter no reconocido '#' en Posición: [Línea 10, Col 15]
+//   [ERROR LÉXICO] Carácter no reconocido '$' en Posición: [Línea 11, Col 10]
+//   [ERROR LÉXICO] Cadena sin cerrar '"Hola mundo;' en Posición: [Línea 12, Col 16]
+//   [ERROR LÉXICO] Comentario sin cerrar '/*' en Posición: [Línea 14, Col 5]
+void main() {
+    int a = 5 @ 3;
+    float b = #2.5;
+    int c$ = 1;
+    string s = "Hola mundo;
+    imprimir(a);
+    /* este comentario nunca se cierra
+}
