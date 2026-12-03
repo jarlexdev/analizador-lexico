@@ -24,15 +24,16 @@ Traduce el programa fuente a ensamblador **MIPS32** que se ejecuta en el simulad
 ## Uso
 
 ```
-python main.py <archivo> [--tokens] [--ast] [--cuadruplos]
+python main.py <archivo> [--tokens] [--ast] [--cuadruplos] [--asm]
 java -jar Mars4_5.jar nc <archivo>.asm
 ```
 
 | Opción | Muestra |
 | ------ | ------- |
 | `--tokens` | la lista de tokens |
-| `--ast` | el árbol sintáctico |
+| `--ast` | el árbol sintáctico con el tipo de cada expresión (`OpBinaria: * [float]`) |
 | `--cuadruplos` | la tabla de cuádruplos (`# \| op \| arg1 \| arg2 \| resultado`) |
+| `--asm` | el código MIPS generado (además de escribirlo en el `.asm`) |
 
 El código de tres direcciones se imprime siempre que el programa no tenga errores, y el `.asm` se
 escribe junto al archivo fuente (`tests/caso_valido.txt` → `tests/caso_valido.asm`).

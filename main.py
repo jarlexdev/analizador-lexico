@@ -9,14 +9,24 @@ from mips import MipsGenerator
 OMITIDO = "Análisis semántico omitido: corrija primero los errores anteriores."
 
 # --- 1. Leer el archivo -------------------------------------------------------
+USO = "Uso: python main.py <archivo> [--tokens] [--ast] [--cuadruplos] [--asm]"
+OPCIONES = {"--tokens", "--ast", "--cuadruplos", "--asm"}
+
 if len(sys.argv) < 2:
-    print("Uso: python main.py <archivo> [--tokens] [--ast] [--cuadruplos]")
+    print(USO)
+    sys.exit(1)
+
+desconocidas = [op for op in sys.argv[2:] if op not in OPCIONES]
+if desconocidas:
+    print(f"Opción desconocida: {', '.join(desconocidas)}")
+    print(USO)
     sys.exit(1)
 
 ruta = sys.argv[1]
 mostrar_tokens = "--tokens" in sys.argv
 mostrar_ast = "--ast" in sys.argv
 mostrar_cuadruplos = "--cuadruplos" in sys.argv
+mostrar_asm = "--asm" in sys.argv
 
 try:
     with open(ruta, 'r', encoding='utf-8') as archivo:
@@ -53,12 +63,16 @@ if errores:
     sys.exit(1)
 
 print("Análisis sintáctico completado sin errores.")
-if mostrar_ast:                          # el AST ya no se imprime por defecto
-    print(programa.pretty())
 
 # --- 4. Análisis semántico (Fase 3) ------------------------------------------
-print("\n=== ANÁLISIS SEMÁNTICO ===")
 tabla, errores_sem = SemanticAnalyzer().analyze(programa)
+
+# El AST se imprime después de la Fase 3 para mostrar el tipo de cada expresión.
+if mostrar_ast:
+    print("\n=== ÁRBOL SINTÁCTICO (CON TIPOS) ===")
+    print(programa.pretty())
+
+print("\n=== ANÁLISIS SEMÁNTICO ===")
 
 if errores_sem:
     for e in errores_sem:
@@ -98,6 +112,8 @@ with open(ruta_asm, 'w', encoding='utf-8') as archivo:
     archivo.write(asm)
 
 print("\n=== CÓDIGO MIPS ===")
+if mostrar_asm:
+    print(asm)
 print(f"Archivo generado: {ruta_asm}")
 print(f"Ejecutar con: java -jar Mars4_5.jar nc {ruta_asm}")
 print("Resultado: COMPILACIÓN EXITOSA")
