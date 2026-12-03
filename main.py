@@ -1,6 +1,6 @@
 import os
 import sys
-from lexer import Lexer, Token
+from lexer import Lexer
 from sintactico import Parser
 from semantico import SemanticAnalyzer, format_table
 from intermedio import IntermediateCodeGenerator, format_code, format_quads
