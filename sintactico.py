@@ -32,6 +32,8 @@ class ASTNode:
     def pretty(self, prefix: str = "", is_last: bool = True, is_root: bool = True) -> str:
         """Devuelve el árbol como texto con sangría."""
         label = self.kind if self.value is None else f"{self.kind}: {self.value}"
+        if self.type is not None:           # expresiones decoradas por la Fase 3
+            label += f" [{self.type}]"
         if is_root:
             lines, child_prefix = [label], ""
         else:

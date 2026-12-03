@@ -53,12 +53,16 @@ if errores:
     sys.exit(1)
 
 print("Análisis sintáctico completado sin errores.")
-if mostrar_ast:                          # el AST ya no se imprime por defecto
-    print(programa.pretty())
 
 # --- 4. Análisis semántico (Fase 3) ------------------------------------------
-print("\n=== ANÁLISIS SEMÁNTICO ===")
 tabla, errores_sem = SemanticAnalyzer().analyze(programa)
+
+# El AST se imprime después de la Fase 3 para mostrar el tipo de cada expresión.
+if mostrar_ast:
+    print("\n=== ÁRBOL SINTÁCTICO (CON TIPOS) ===")
+    print(programa.pretty())
+
+print("\n=== ANÁLISIS SEMÁNTICO ===")
 
 if errores_sem:
     for e in errores_sem:
