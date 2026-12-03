@@ -98,6 +98,9 @@ tests/
   caso_valido_salida.txt     Salida completa del compilador con --cuadruplos
   caso_recursion.txt         Factorial, Fibonacci y potencia recursivos, más un ciclo for
   caso_error_division.txt    Provoca una división entre cero en tiempo de ejecución
+  caso_valido_*.txt          Programas válidos de las Fases 2 y 3 (control, expresiones, funciones)
+  caso_error_*.txt           Programas con errores: léxico, sintáctico, semántico y función sin return
+  caso_fase4_*.txt           Pruebas de la Fase 4: enteros, float y string, recursión infinita
   capturas/                  Capturas de MARS ejecutando los tres casos
   presentacion/              Casos para la defensa: uno de éxito y uno por tipo de error
 ```
